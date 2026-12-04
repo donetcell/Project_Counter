@@ -1,0 +1,6 @@
+{
+  "name": "DONET CELL - Kasir",
+  "description": "Aplikasi kasir, pembelian, penjualan, PPOB & BRILink",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
