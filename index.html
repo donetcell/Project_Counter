@@ -2580,40 +2580,172 @@
                                     </div>
                                 </div>
                             </div>
-                            <div id="mpane-kartustok" class="hidden space-y-2.5">
-                                <div class="flex flex-wrap gap-3 items-end">
-                                    <label class="block">
-                                        <span class="block text-[11px] font-bold text-slate-600 mb-0.5">Filter Kategori</span>
-                                        <select id="kartustok-filter-category" onchange="onKartuStokCategoryChange()" class="bg-white border border-slate-300 rounded px-2.5 py-1.5 font-semibold min-w-[11rem]"></select>
-                                    </label>
-                                    <label class="block">
-                                        <span class="block text-[11px] font-bold text-slate-600 mb-0.5">Filter Item <span class="font-normal text-slate-500">(sesuai kategori)</span></span>
-                                        <select id="kartustok-filter-item" onchange="onKartuStokItemChange()" class="bg-white border border-slate-300 rounded px-2.5 py-1.5 font-semibold min-w-[14rem]"></select>
-                                    </label>
-                                    <label class="block">
-                                        <span class="block text-[11px] font-bold text-slate-600 mb-0.5">Filter Kata Kunci</span>
-                                        <input type="text" id="kartustok-filter-search" oninput="renderStockLedgerTable()" placeholder="Cari nama barang, kode, atau no. ref..." class="bg-white border border-slate-300 rounded px-2.5 py-1.5 w-64">
-                                    </label>
-                                    <button type="button" id="kartustok-toggle-all-btn" onclick="toggleAllKartuStokHistory()" class="ipos-btn px-3 py-1.5 rounded font-semibold"><i class="fas fa-list-ul mr-1 text-sky-700"></i> Buka Semua Histori</button>
-                                    <button type="button" onclick="resetKartuStokFilter()" class="ipos-btn px-3 py-1.5 rounded font-semibold">Reset Filter</button>
+                            <div id="mpane-kartustok" class="hidden flex-1 min-h-0 flex flex-col h-full bg-[#eef2f6]">
+                                <!-- Header Filter iPOS 5.0 (2 Baris Ringkas) -->
+                                <div class="shrink-0 bg-[#f5f7fa] border-b border-slate-300 px-3 py-2 space-y-1.5 text-xs">
+                                    <!-- Baris 1: Kode Item + Tombol Kaca Pembesar + Nama Item readonly -->
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <label for="kartustok-code-input" class="w-20 font-semibold text-slate-700 shrink-0">Kode Item :</label>
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" id="kartustok-code-input" autocomplete="off"
+                                                onkeydown="handleKartuStokCodeKeydown(event)"
+                                                placeholder="Ketik kode item..."
+                                                class="w-40 sm:w-44 h-7 bg-white border border-slate-400 rounded-sm px-2 text-xs font-mono font-bold uppercase text-slate-900 focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-300">
+                                            <button type="button" id="kartustok-btn-search" onclick="openKartuStokItemPicker()" title="Cari & Pilih Item"
+                                                class="ipos-btn h-7 w-8 rounded-sm flex items-center justify-center text-sky-700 hover:text-sky-900 shrink-0">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                        <input type="text" id="kartustok-name-input" readonly tabindex="-1"
+                                            placeholder="Nama item akan tampil otomatis..."
+                                            class="flex-1 min-w-[14rem] h-7 bg-[#e9edf2] border border-slate-300 rounded-sm px-2.5 text-xs font-semibold text-slate-800 cursor-default">
+                                    </div>
+                                    <!-- Baris 2: Periode (Bulan + Tahun) + Gudang + Tombol Proses -->
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <label for="kartustok-month" class="w-20 font-semibold text-slate-700 shrink-0">Periode :</label>
+                                        <select id="kartustok-month" onchange="onKartuStokFilterChanged()"
+                                            class="h-7 bg-white border border-slate-400 rounded-sm px-2 text-xs font-semibold text-slate-800 min-w-[8.5rem] focus:outline-none focus:border-sky-600">
+                                            <option value="1">Januari</option>
+                                            <option value="2">Februari</option>
+                                            <option value="3">Maret</option>
+                                            <option value="4">April</option>
+                                            <option value="5">Mei</option>
+                                            <option value="6">Juni</option>
+                                            <option value="7">Juli</option>
+                                            <option value="8">Agustus</option>
+                                            <option value="9">September</option>
+                                            <option value="10">Oktober</option>
+                                            <option value="11">November</option>
+                                            <option value="12">Desember</option>
+                                        </select>
+                                        <input type="number" id="kartustok-year" min="2000" max="2099" step="1"
+                                            onchange="onKartuStokFilterChanged()" onkeydown="if(event.key==='Enter'){event.preventDefault();processKartuStokLedger();}"
+                                            class="w-20 h-7 bg-white border border-slate-400 rounded-sm px-2 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-sky-600">
+                                        <label for="kartustok-warehouse" class="font-semibold text-slate-700 ml-1 sm:ml-3 shrink-0">Gudang :</label>
+                                        <select id="kartustok-warehouse" onchange="onKartuStokFilterChanged()"
+                                            class="h-7 bg-white border border-slate-400 rounded-sm px-2 text-xs font-mono font-bold text-slate-800 min-w-[6.5rem] focus:outline-none focus:border-sky-600">
+                                            <option value="UTM">UTM</option>
+                                        </select>
+                                        <button type="button" id="kartustok-btn-process" onclick="processKartuStokLedger()"
+                                            class="ipos-btn h-7 px-3 rounded-sm font-bold text-slate-800 flex items-center gap-1.5 shadow-xs">
+                                            <i class="fas fa-play text-[10px] text-emerald-600"></i>
+                                            <span>Proses</span>
+                                        </button>
+                                        <span id="kartustok-item-meta" class="text-[11px] text-slate-500 font-medium ml-auto hidden md:inline"></span>
+                                    </div>
                                 </div>
-                                <div id="kartustok-summary" class="text-[11px] text-slate-600 bg-sky-50 border border-sky-200 rounded px-3 py-1.5 font-medium"></div>
-                                <div class="overflow-x-auto border border-slate-300 rounded max-h-[60vh]">
-                                    <table class="w-full table-grid border-collapse">
-                                        <thead>
+
+                                <!-- Tabel Mutasi Kartu Stok (Grid Data) -->
+                                <div id="kartustok-grid-wrap" tabindex="0" onkeydown="handleKartuStokGridKeydown(event)"
+                                    class="flex-1 min-h-[220px] overflow-auto bg-white border-b border-slate-300 focus:outline-none">
+                                    <table class="w-full table-grid border-collapse text-xs select-none">
+                                        <thead class="sticky top-0 z-10">
                                             <tr>
-                                                <th class="w-12 text-center">No</th>
-                                                <th class="text-left">Nama Barang</th>
-                                                <th class="w-24 text-right">Stok Awal</th>
-                                                <th class="w-24 text-right">Pembelian</th>
-                                                <th class="w-24 text-right">Penjualan</th>
-                                                <th class="w-28 text-right">Retur</th>
-                                                <th class="w-24 text-right">Saldo Akhir</th>
-                                                <th class="w-40 text-center">Histori Transaksi</th>
+                                                <th class="w-7 text-center px-1">&nbsp;</th>
+                                                <th class="min-w-[140px] text-left">No Transaksi</th>
+                                                <th class="w-16 text-center">Kantor</th>
+                                                <th class="w-36 text-left">Tanggal</th>
+                                                <th class="w-14 text-center">Tipe</th>
+                                                <th class="w-14 text-center">Baris</th>
+                                                <th class="min-w-[130px] text-left">Keterangan</th>
+                                                <th class="w-24 text-right">Masuk</th>
+                                                <th class="w-24 text-right">Keluar</th>
+                                                <th class="w-24 text-right">Saldo</th>
+                                                <th class="min-w-[170px] text-left">Supplier/Pelanggan</th>
                                             </tr>
                                         </thead>
                                         <tbody id="kartustok-tbody"></tbody>
                                     </table>
+                                </div>
+
+                                <!-- Footer Ringkasan & Tombol Aksi (Kiri-Kanan iPOS 5.0) -->
+                                <div class="shrink-0 bg-[#f0f3f7] border-t border-slate-300 px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+                                    <div class="flex flex-wrap items-center gap-4">
+                                        <!-- Sisi Kiri: 2 Kolom Kotak Input Readonly Berlabel -->
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1.5">
+                                            <div class="flex items-center gap-1.5">
+                                                <label for="kartustok-total-masuk" class="w-20 font-semibold text-slate-700 text-right shrink-0">Total Masuk :</label>
+                                                <input type="text" id="kartustok-total-masuk" readonly value="0" tabindex="-1"
+                                                    class="w-28 h-6.5 bg-[#e9edf2] border border-slate-400 rounded-sm px-2 text-right font-mono font-bold text-slate-900">
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <label for="kartustok-saldo-awal" class="w-20 font-semibold text-slate-700 text-right shrink-0">Saldo Awal :</label>
+                                                <input type="text" id="kartustok-saldo-awal" readonly value="0" tabindex="-1"
+                                                    class="w-28 h-6.5 bg-[#e9edf2] border border-slate-400 rounded-sm px-2 text-right font-mono font-bold text-slate-900">
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <label for="kartustok-total-keluar" class="w-20 font-semibold text-slate-700 text-right shrink-0">Total Keluar :</label>
+                                                <input type="text" id="kartustok-total-keluar" readonly value="0" tabindex="-1"
+                                                    class="w-28 h-6.5 bg-[#e9edf2] border border-slate-400 rounded-sm px-2 text-right font-mono font-bold text-slate-900">
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <label for="kartustok-saldo-akhir" class="w-20 font-semibold text-slate-700 text-right shrink-0">Saldo Akhir :</label>
+                                                <input type="text" id="kartustok-saldo-akhir" readonly value="0" tabindex="-1"
+                                                    class="w-28 h-6.5 bg-[#e9edf2] border border-slate-400 rounded-sm px-2 text-right font-mono font-extrabold text-sky-950">
+                                            </div>
+                                        </div>
+
+                                        <!-- Sisi Tengah-Kiri: Buka Transaksi & Cetak -->
+                                        <div class="flex items-center gap-2 self-end">
+                                            <button type="button" id="kartustok-btn-open" onclick="openSelectedKartuStokTransaction()" disabled
+                                                class="ipos-btn h-8 px-3 rounded-sm font-bold text-slate-800 flex items-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                                <i class="fas fa-folder-open text-emerald-600"></i>
+                                                <span>Buka Transaksi</span>
+                                            </button>
+                                            <button type="button" id="kartustok-btn-print" onclick="printKartuStokLedger()"
+                                                class="ipos-btn h-8 px-3 rounded-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                                <i class="fas fa-print text-slate-700"></i>
+                                                <span>Cetak</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Sisi Kanan Bawah: Tutup -->
+                                    <div class="flex items-center self-end ml-auto">
+                                        <button type="button" id="kartustok-btn-close" onclick="closeKartuStokTab()"
+                                            class="ipos-btn h-8 px-3.5 rounded-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                            <i class="fas fa-reply text-red-600"></i>
+                                            <span>Tutup</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Cari Item Khusus Kartu Stok -->
+                                <div id="kartustok-item-picker-modal" onclick="if(event.target===this) closeKartuStokItemPicker()"
+                                    class="fixed inset-0 bg-slate-900/50 z-[70] hidden flex items-center justify-center p-3">
+                                    <div class="ipos-panel rounded w-full max-w-3xl overflow-hidden shadow-2xl border border-slate-400">
+                                        <div class="ipos-panel-header px-3 py-2 flex items-center justify-between">
+                                            <span class="font-bold text-xs text-slate-800"><i class="fas fa-search mr-1.5 text-sky-700"></i> Cari &amp; Pilih Item untuk Kartu Stok</span>
+                                            <button type="button" onclick="closeKartuStokItemPicker()" class="text-slate-500 hover:text-red-600 font-bold px-1.5 text-base leading-none">&times;</button>
+                                        </div>
+                                        <div class="p-3 space-y-2.5 bg-white text-xs">
+                                            <div class="flex items-center gap-2">
+                                                <input type="text" id="kartustok-picker-search" oninput="renderKartuStokItemPickerList()" onkeydown="handleKartuStokPickerKeydown(event)"
+                                                    placeholder="Ketik kode item, nama barang, atau kategori lalu tekan Enter..."
+                                                    class="flex-1 h-7 bg-white border border-slate-400 rounded-sm px-2.5 text-xs focus:outline-none focus:border-sky-600">
+                                                <span id="kartustok-picker-count" class="text-[11px] text-slate-500 font-mono shrink-0"></span>
+                                            </div>
+                                            <div class="max-h-80 overflow-y-auto border border-slate-300 rounded-sm">
+                                                <table class="w-full table-grid border-collapse text-xs">
+                                                    <thead class="sticky top-0 z-10">
+                                                        <tr>
+                                                            <th class="w-32 text-left">Kode Item</th>
+                                                            <th class="text-left">Nama Barang</th>
+                                                            <th class="w-28 text-left">Kategori</th>
+                                                            <th class="w-16 text-center">Satuan</th>
+                                                            <th class="w-20 text-right">Stok</th>
+                                                            <th class="w-16 text-center">Pilih</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="kartustok-picker-tbody"></tbody>
+                                                </table>
+                                            </div>
+                                            <div class="flex items-center justify-between pt-1 text-[11px] text-slate-500">
+                                                <span>Klik ganda baris atau tekan Enter untuk memilih barang.</span>
+                                                <button type="button" onclick="closeKartuStokItemPicker()" class="ipos-btn px-3 py-1 rounded-sm font-semibold text-slate-700">Batal</button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -11947,7 +12079,8 @@ END $$;</div>
             if (sec && panel && hdr && body) {
                 const isOpname = sub === 'opname';
                 const isSaldoAwalItem = sub === 'saldoawalitem';
-                const isFullPane = isOpname || isSaldoAwalItem;
+                const isKartuStok = sub === 'kartustok';
+                const isFullPane = isOpname || isSaldoAwalItem || isKartuStok;
                 sec.className = isFullPane
                     ? (sec.classList.contains('hidden') ? 'hidden' : 'w-full h-full flex flex-col bg-slate-50 overflow-hidden')
                     : (sec.classList.contains('hidden') ? 'hidden p-3 sm:p-4 max-w-7xl mx-auto w-full' : 'p-3 sm:p-4 max-w-7xl mx-auto w-full');
@@ -11965,12 +12098,17 @@ END $$;</div>
                         ? 'Stok Opname (Hitung Stok Fisik vs Stok Sistem)'
                         : (isSaldoAwalItem
                             ? 'Saldo Awal Item (Stok Awal, Harga Pokok & Harga Eceran)'
-                            : 'Master Data Barang, Supplier, Pelanggan & Kartu Stok');
+                            : (isKartuStok
+                                ? 'Kartu Stok'
+                                : 'Master Data Barang, Supplier, Pelanggan & Kartu Stok'));
                 }
             }
 
             if (sub === 'saldoawalitem' && typeof renderSaldoAwalItemView === 'function') renderSaldoAwalItemView();
-            if (sub === 'kartustok') renderStockLedgerTable();
+            if (sub === 'kartustok') {
+                if (typeof initKartuStokFilters === 'function') initKartuStokFilters(false);
+                renderStockLedgerTable();
+            }
             if (sub === 'opname') renderStockOpname();
             if (sub === 'opnamecetak') renderOpnameCetak(true);
             if (sub === 'daftarharga') renderPriceList();
@@ -14192,60 +14330,253 @@ END $$;</div>
             showToast(`${saldoAwalDraftRows.length} baris Saldo Awal Item berhasil di-export ke Excel.`, 'success');
         }
 
-        // Isi pilihan Item sesuai Kategori yang dipilih (Kategori -> Item)
-        const expandedKartuStokCodes = new Set();
+        // Kartu Stok iPOS 5.0 Ledger State & Helpers
+        const KARTU_STOK_MONTH_NAMES = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const kartuStokState = {
+            initialized: false,
+            code: '',
+            month: new Date().getMonth() + 1,
+            year: new Date().getFullYear(),
+            warehouse: 'UTM',
+            rows: [],
+            selectedRowIndex: -1,
+            pickerRows: [],
+            pickerActiveIdx: 0,
+            summary: { saldoAwal: 0, totalMasuk: 0, totalKeluar: 0, saldoAkhir: 0 },
+            activeItem: null
+        };
 
-        function refreshKartuStokItemOptions(resetItem) {
-            const cat = document.getElementById('kartustok-filter-category')?.value || 'ALL';
-            const itemSel = document.getElementById('kartustok-filter-item');
-            if (!itemSel) return;
-            const prev = resetItem ? 'ALL' : (itemSel.value || 'ALL');
-            const filtered = (appState.items || []).filter(i => cat === 'ALL' || i.category === cat);
-            itemSel.innerHTML = `<option value="ALL">Semua Item${cat === 'ALL' ? '' : ' di kategori ini'}</option>` +
-                filtered.map(i => `<option value="${esc(i.code)}">${esc(i.code)} - ${esc(i.name)}</option>`).join('');
-            itemSel.value = filtered.some(i => i.code === prev) ? prev : 'ALL';
+        function parseKartuStokDateMs(raw) {
+            if (!raw) return 0;
+            if (raw instanceof Date) return isNaN(raw.getTime()) ? 0 : raw.getTime();
+            const s = String(raw).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+                const [y, m, d] = s.split('-').map(Number);
+                return new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+            }
+            const parsed = Date.parse(s);
+            return Number.isFinite(parsed) ? parsed : 0;
         }
 
-        function onKartuStokCategoryChange() {
-            refreshKartuStokItemOptions(true); // ganti kategori -> pilihan item kembali ke "Semua Item"
-            renderStockLedgerTable();
+        function formatKartuStokDateTime(raw) {
+            const ms = parseKartuStokDateMs(raw);
+            if (!ms) return '-';
+            const dt = new Date(ms);
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}.${pad(dt.getMinutes())}.${pad(dt.getSeconds())}`;
         }
 
-        function onKartuStokItemChange() {
-            const itemCode = document.getElementById('kartustok-filter-item')?.value || 'ALL';
-            if (itemCode !== 'ALL') expandedKartuStokCodes.add(itemCode);
-            renderStockLedgerTable();
+        function populateKartuStokWarehouseOptions() {
+            const whSel = document.getElementById('kartustok-warehouse');
+            if (!whSel) return;
+            const prev = String(whSel.value || kartuStokState.warehouse || 'UTM').trim().toUpperCase() || 'UTM';
+            const set = new Set(['UTM']);
+            const addWh = (v) => {
+                const code = String(v || '').trim().toUpperCase();
+                if (code) set.add(code);
+            };
+            if (typeof getActiveLocationCode === 'function') addWh(getActiveLocationCode());
+            (appState.users || []).forEach(u => addWh(u?.location));
+            (appState.saldoAwalItems || []).forEach(r => addWh(r?.warehouse));
+            (appState.purchaseRecords || []).forEach(p => addWh(p?.location || p?.warehouse));
+            (appState.transactions || []).forEach(t => addWh(t?.location || t?.warehouse));
+            const sorted = ['UTM', ...[...set].filter(x => x !== 'UTM').sort()];
+            whSel.innerHTML = sorted.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
+            whSel.value = sorted.includes(prev) ? prev : 'UTM';
+            kartuStokState.warehouse = whSel.value || 'UTM';
         }
 
-        function toggleKartuStokHistory(code) {
-            if (!code) return;
-            if (expandedKartuStokCodes.has(code)) expandedKartuStokCodes.delete(code);
-            else expandedKartuStokCodes.add(code);
-            renderStockLedgerTable();
+        function initKartuStokFilters(forceReset = false) {
+            const now = new Date();
+            const monthEl = document.getElementById('kartustok-month');
+            const yearEl = document.getElementById('kartustok-year');
+            const codeEl = document.getElementById('kartustok-code-input');
+            const nameEl = document.getElementById('kartustok-name-input');
+            populateKartuStokWarehouseOptions();
+
+            if (!kartuStokState.initialized || forceReset) {
+                kartuStokState.month = now.getMonth() + 1;
+                kartuStokState.year = now.getFullYear();
+                kartuStokState.warehouse = 'UTM';
+                kartuStokState.initialized = true;
+            }
+            if (monthEl) monthEl.value = String(kartuStokState.month || (now.getMonth() + 1));
+            if (yearEl && (!yearEl.value || forceReset)) yearEl.value = String(kartuStokState.year || now.getFullYear());
+            if (forceReset) {
+                kartuStokState.code = '';
+                kartuStokState.rows = [];
+                kartuStokState.selectedRowIndex = -1;
+                if (codeEl) codeEl.value = '';
+                if (nameEl) nameEl.value = '';
+            } else if (kartuStokState.code && codeEl && !codeEl.value) {
+                codeEl.value = kartuStokState.code;
+                const it = findKartuStokMasterItem(kartuStokState.code);
+                if (nameEl) nameEl.value = it ? it.name : '';
+            }
         }
 
-        function resetKartuStokFilter() {
-            const catEl = document.getElementById('kartustok-filter-category');
-            const itemEl = document.getElementById('kartustok-filter-item');
-            const qEl = document.getElementById('kartustok-filter-search');
-            if (catEl) catEl.value = 'ALL';
-            refreshKartuStokItemOptions(true);
-            if (itemEl) itemEl.value = 'ALL';
-            if (qEl) qEl.value = '';
-            expandedKartuStokCodes.clear();
-            renderStockLedgerTable();
+        function findKartuStokMasterItem(rawCode) {
+            const q = String(rawCode || '').trim().toUpperCase();
+            if (!q) return null;
+            return (appState.items || []).find(i => String(i?.code || '').trim().toUpperCase() === q) || null;
+        }
+
+        function handleKartuStokCodeKeydown(e) {
+            if (!e) return;
+            const inp = e.target;
+            if (inp && inp._iclsOpen) return; // biarkan dropdown autocomplete menangani Enter/Panah
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const typed = String(inp?.value || '').trim();
+                if (!typed) {
+                    openKartuStokItemPicker();
+                    return;
+                }
+                const exact = findKartuStokMasterItem(typed);
+                if (exact) {
+                    selectKartuStokItem(exact.code);
+                    return;
+                }
+                const matches = typeof searchItemsMultiWord === 'function'
+                    ? searchItemsMultiWord(appState.items || [], typed, 10).items
+                    : [];
+                if (matches.length === 1) {
+                    selectKartuStokItem(matches[0].code);
+                } else {
+                    openKartuStokItemPicker(typed);
+                }
+            } else if (e.key === 'F3') {
+                e.preventDefault();
+                openKartuStokItemPicker();
+            }
+        }
+
+        function onKartuStokFilterChanged() {
+            const monthEl = document.getElementById('kartustok-month');
+            const yearEl = document.getElementById('kartustok-year');
+            const whEl = document.getElementById('kartustok-warehouse');
+            kartuStokState.month = Math.min(12, Math.max(1, parseInt(monthEl?.value, 10) || (new Date().getMonth() + 1)));
+            kartuStokState.year = Math.min(2099, Math.max(2000, parseInt(yearEl?.value, 10) || new Date().getFullYear()));
+            kartuStokState.warehouse = String(whEl?.value || 'UTM').trim().toUpperCase() || 'UTM';
+            if (String(document.getElementById('kartustok-code-input')?.value || '').trim()) {
+                processKartuStokLedger(false);
+            }
+        }
+
+        function selectKartuStokItem(code) {
+            const master = findKartuStokMasterItem(code);
+            const codeEl = document.getElementById('kartustok-code-input');
+            const nameEl = document.getElementById('kartustok-name-input');
+            const resolvedCode = master ? master.code : String(code || '').trim().toUpperCase();
+            kartuStokState.code = resolvedCode;
+            if (codeEl) codeEl.value = resolvedCode;
+            if (nameEl) nameEl.value = master ? (master.name || '') : '';
+            processKartuStokLedger(true);
+        }
+
+        function openKartuStokItemPicker(initialQuery = '') {
+            const modal = document.getElementById('kartustok-item-picker-modal');
+            const searchEl = document.getElementById('kartustok-picker-search');
+            if (!modal) return;
+            if (searchEl) searchEl.value = initialQuery || '';
+            kartuStokState.pickerActiveIdx = 0;
+            renderKartuStokItemPickerList();
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                if (searchEl) {
+                    searchEl.focus();
+                    try { searchEl.select(); } catch (_) {}
+                }
+            }, 30);
+        }
+
+        function closeKartuStokItemPicker() {
+            document.getElementById('kartustok-item-picker-modal')?.classList.add('hidden');
+        }
+
+        function renderKartuStokItemPickerList() {
+            const tbody = document.getElementById('kartustok-picker-tbody');
+            const countEl = document.getElementById('kartustok-picker-count');
+            if (!tbody) return;
+            const q = (document.getElementById('kartustok-picker-search')?.value || '').trim();
+            const allItems = appState.items || [];
+            const list = q
+                ? (typeof searchItemsMultiWord === 'function'
+                    ? searchItemsMultiWord(allItems, q, 200).items
+                    : allItems.filter(it => `${it.code} ${it.name} ${it.category}`.toLowerCase().includes(q.toLowerCase())))
+                : allItems.slice(0, 200);
+            kartuStokState.pickerRows = list;
+            if (kartuStokState.pickerActiveIdx >= list.length) kartuStokState.pickerActiveIdx = Math.max(0, list.length - 1);
+            if (countEl) countEl.textContent = `${formatNum(list.length)} dari ${formatNum(allItems.length)} item`;
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400">Item tidak ditemukan.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map((it, idx) => {
+                const isAct = idx === kartuStokState.pickerActiveIdx;
+                return `
+                    <tr onclick="kartuStokState.pickerActiveIdx=${idx};renderKartuStokItemPickerList();"
+                        ondblclick="pickKartuStokModalItem('${escJs(it.code)}')"
+                        class="cursor-pointer ${isAct ? 'bg-sky-100 font-semibold' : 'hover:bg-sky-50'}">
+                        <td class="font-mono font-bold text-sky-900 whitespace-nowrap">${esc(it.code)}</td>
+                        <td class="text-slate-800">${esc(it.name)}</td>
+                        <td class="text-slate-600">${esc(it.category || '-')}</td>
+                        <td class="text-center font-mono text-slate-600">${esc(it.unit || 'PCS')}</td>
+                        <td class="text-right font-mono font-bold ${Number(it.stock) <= 0 ? 'text-rose-700' : 'text-slate-900'}">${formatNum(it.stock)}</td>
+                        <td class="text-center">
+                            <button type="button" onclick="event.stopPropagation();pickKartuStokModalItem('${escJs(it.code)}')"
+                                class="ipos-btn-primary px-2 py-0.5 rounded-sm text-[11px] font-bold">Pilih</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleKartuStokPickerKeydown(e) {
+            if (!e) return;
+            const list = kartuStokState.pickerRows || [];
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeKartuStokItemPicker();
+                return;
+            }
+            if (!list.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                kartuStokState.pickerActiveIdx = Math.min(list.length - 1, kartuStokState.pickerActiveIdx + 1);
+                renderKartuStokItemPickerList();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                kartuStokState.pickerActiveIdx = Math.max(0, kartuStokState.pickerActiveIdx - 1);
+                renderKartuStokItemPickerList();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const picked = list[kartuStokState.pickerActiveIdx] || list[0];
+                if (picked) pickKartuStokModalItem(picked.code);
+            }
+        }
+
+        function pickKartuStokModalItem(code) {
+            closeKartuStokItemPicker();
+            selectKartuStokItem(code);
         }
 
         function buildKartuStokItemHistories() {
             const itemMap = new Map();
+            const defaultLoc = (typeof getActiveLocationCode === 'function' ? getActiveLocationCode() : 'UTM') || 'UTM';
+            const normOffice = (v) => String(v || defaultLoc || 'UTM').trim().toUpperCase() || 'UTM';
             const ensureEntry = (code, fallbackName, fallbackCat) => {
                 let key = String(code || '').trim();
-                let master = key ? (appState.items || []).find(i => i.code === key) : null;
+                let master = key ? (appState.items || []).find(i => String(i.code || '').trim().toUpperCase() === key.toUpperCase()) : null;
                 if (!master && fallbackName) {
                     const fn = String(fallbackName).trim().toLowerCase();
                     master = (appState.items || []).find(i => String(i.name || '').trim().toLowerCase() === fn) || null;
                     if (!key && master) key = master.code;
                 }
+                if (master && master.code) key = master.code;
                 if (!key) return null;
                 if (!itemMap.has(key)) {
                     itemMap.set(key, {
@@ -14263,28 +14594,34 @@ END $$;</div>
 
             (appState.items || []).forEach(it => ensureEntry(it.code, it.name, it.category));
 
-            // 1. Pembelian
+            // 1. Pembelian (BL)
             (appState.purchaseRecords || []).forEach(p => {
-                normalizeOrderItems(p).forEach(oi => {
+                const office = normOffice(p.location || p.warehouse);
+                normalizeOrderItems(p).forEach((oi, lineIdx) => {
                     const qty = Number(oi.qty) || 0;
                     if (!qty) return;
                     const entry = ensureEntry(oi.code, oi.name);
                     if (!entry) return;
                     entry.events.push({
                         date: p.date || '',
+                        ts: parseKartuStokDateMs(p.date),
                         ref: p.id || '',
+                        office,
                         code: entry.code,
                         name: entry.name,
+                        typeCode: 'BL',
                         type: 'PEMBELIAN',
+                        keterangan: 'Pembelian',
+                        baris: lineIdx + 1,
                         bucket: 'pembelian',
-                        party: p.supplier ? `Supplier: ${p.supplier}` : 'Pembelian',
+                        party: p.supplier || 'Pembelian',
                         inQty: qty,
                         outQty: 0
                     });
                 });
             });
 
-            // 2. Retur Pembelian (mengurangi stok)
+            // 2. Retur Pembelian (RB)
             (appState.purchaseReturns || []).forEach(r => {
                 const qty = Number(r.qty) || 0;
                 if (!qty) return;
@@ -14292,53 +14629,69 @@ END $$;</div>
                 if (!entry) return;
                 entry.events.push({
                     date: r.date || '',
+                    ts: parseKartuStokDateMs(r.date),
                     ref: r.id || '',
+                    office: normOffice(r.location || r.warehouse),
                     code: entry.code,
                     name: entry.name,
+                    typeCode: 'RB',
                     type: 'RETUR BELI',
+                    keterangan: 'Retur Beli',
+                    baris: 1,
                     bucket: 'returBeli',
-                    party: r.supplier ? `Supplier: ${r.supplier}` : 'Retur ke Supplier',
+                    party: r.supplier || 'Retur ke Supplier',
                     inQty: 0,
                     outQty: qty
                 });
             });
 
-            // 3. Penjualan & Service HP (dari transactions)
+            // 3. Penjualan (JL) & Service HP (SH)
             const seenServiceIds = new Set();
             (appState.transactions || []).forEach(t => {
+                const office = normOffice(t.location || t.warehouse);
                 if (t.module === 'POS') {
-                    normalizeSalesItems(t).forEach(si => {
+                    normalizeSalesItems(t).forEach((si, lineIdx) => {
                         const qty = Number(si.qty) || 0;
                         if (!qty) return;
                         const entry = ensureEntry(si.code, si.name);
                         if (!entry) return;
                         entry.events.push({
                             date: t.date || '',
+                            ts: parseKartuStokDateMs(t.date),
                             ref: t.id || '',
+                            office,
                             code: entry.code,
                             name: entry.name,
+                            typeCode: 'JL',
                             type: 'PENJUALAN',
+                            keterangan: 'Penjualan',
+                            baris: lineIdx + 1,
                             bucket: 'penjualan',
-                            party: t.customer ? `Pelanggan: ${t.customer}` : 'Penjualan',
+                            party: t.customer || 'UMUM',
                             inQty: 0,
                             outQty: qty
                         });
                     });
                 } else if (t.module === 'SERVICE') {
                     seenServiceIds.add(t.id);
-                    (t.stockOut || []).forEach(so => {
+                    (t.stockOut || []).forEach((so, lineIdx) => {
                         const qty = Number(so.qty) || 0;
                         if (!qty) return;
                         const entry = ensureEntry(so.code, so.name || so.code);
                         if (!entry) return;
                         entry.events.push({
                             date: t.date || '',
+                            ts: parseKartuStokDateMs(t.date),
                             ref: t.id || '',
+                            office,
                             code: entry.code,
                             name: entry.name,
+                            typeCode: 'SH',
                             type: 'SERVICE HP',
+                            keterangan: 'Service HP',
+                            baris: lineIdx + 1,
                             bucket: 'penjualan',
-                            party: t.customer ? `Service: ${t.customer}` : 'Sparepart Service HP',
+                            party: t.customer || 'Pelanggan Service',
                             inQty: 0,
                             outQty: qty
                         });
@@ -14353,19 +14706,24 @@ END $$;</div>
                     if (!entry) return;
                     entry.events.push({
                         date: st.date || '',
+                        ts: parseKartuStokDateMs(st.date),
                         ref: st.id || '',
+                        office: normOffice(st.location || st.warehouse),
                         code: entry.code,
                         name: entry.name,
+                        typeCode: 'SH',
                         type: 'SERVICE HP',
+                        keterangan: 'Service HP',
+                        baris: 1,
                         bucket: 'penjualan',
-                        party: st.customer ? `Service: ${st.customer}` : 'Sparepart Service HP',
+                        party: st.customer || 'Pelanggan Service',
                         inQty: 0,
                         outQty: Number(st.sparepartQty) || 0
                     });
                 }
             });
 
-            // 4. Retur Penjualan (menambah stok kembali)
+            // 4. Retur Penjualan (RJ)
             (appState.salesReturns || []).forEach(r => {
                 const qty = Number(r.qty) || 0;
                 if (!qty) return;
@@ -14373,47 +14731,59 @@ END $$;</div>
                 if (!entry) return;
                 entry.events.push({
                     date: r.date || '',
+                    ts: parseKartuStokDateMs(r.date),
                     ref: r.id || '',
+                    office: normOffice(r.location || r.warehouse),
                     code: entry.code,
                     name: entry.name,
+                    typeCode: 'RJ',
                     type: 'RETUR JUAL',
+                    keterangan: 'Retur Jual',
+                    baris: 1,
                     bucket: 'returJual',
-                    party: r.customer ? `Pelanggan: ${r.customer}` : 'Retur dari Pelanggan',
+                    party: r.customer || 'UMUM',
                     inQty: qty,
                     outQty: 0
                 });
             });
 
-            // 5. Stok Opname
+            // 5. Stok Opname (OP)
             (appState.stockOpnames || []).forEach(o => {
-                (o.items || []).forEach(oi => {
+                const office = normOffice(o.location || o.warehouse);
+                (o.items || []).forEach((oi, lineIdx) => {
                     const diff = Number(oi.diff) || ((Number(oi.physical) || 0) - (Number(oi.system) || 0));
                     if (!diff) return;
                     const entry = ensureEntry(oi.code, oi.name);
                     if (!entry) return;
                     entry.events.push({
                         date: o.date || '',
+                        ts: parseKartuStokDateMs(o.date),
                         ref: o.id || '',
+                        office,
                         code: entry.code,
                         name: entry.name,
+                        typeCode: 'OP',
                         type: 'OPNAME',
+                        keterangan: 'Stok Opname',
+                        baris: lineIdx + 1,
                         bucket: 'opname',
-                        party: o.note ? `Opname: ${o.note}` : 'Penyesuaian Stok Opname',
+                        party: o.note || 'Stok Opname',
                         inQty: diff > 0 ? diff : 0,
                         outQty: diff < 0 ? Math.abs(diff) : 0
                     });
                 });
             });
 
-            // 6. Perakitan Voucher (mendukung format lama tunggal & format baru multi-item per No. Nota)
+            // 6. Perakitan Voucher (RK)
             (appState.voucherProductions || []).forEach(v => {
                 if (!v) return;
+                const office = normOffice(v.location || v.warehouse);
                 const subItems = Array.isArray(v.items) && v.items.length
                     ? v.items
                     : [{ targetCode: v.targetCode, targetName: v.targetName, qty: v.qty }];
                 let totalZeroOut = 0;
                 const targetLabels = [];
-                subItems.forEach(sub => {
+                subItems.forEach((sub, lineIdx) => {
                     const qty = Number(sub.qty) || 0;
                     if (!qty) return;
                     totalZeroOut += qty;
@@ -14426,12 +14796,17 @@ END $$;</div>
                         if (entry) {
                             entry.events.push({
                                 date: v.date || '',
+                                ts: parseKartuStokDateMs(v.date),
                                 ref: v.id || 'PERAKITAN-VCR',
+                                office,
                                 code: entry.code,
                                 name: entry.name,
+                                typeCode: 'RK',
                                 type: 'PERAKITAN VOUCHER',
+                                keterangan: 'Perakitan Voucher',
+                                baris: lineIdx + 1,
                                 bucket: 'pembelian',
-                                party: v.note ? `Perakitan: ${v.note}` : 'Hasil perakitan voucher',
+                                party: v.note || 'Perakitan Voucher',
                                 inQty: qty,
                                 outQty: 0
                             });
@@ -14444,10 +14819,15 @@ END $$;</div>
                     if (entry) {
                         entry.events.push({
                             date: v.date || '',
+                            ts: parseKartuStokDateMs(v.date),
                             ref: v.id || 'PERAKITAN-VCR',
+                            office,
                             code: entry.code,
                             name: entry.name,
+                            typeCode: 'RK',
                             type: 'PERAKITAN VOUCHER',
+                            keterangan: 'Perakitan Voucher',
+                            baris: 1,
                             bucket: 'penjualan',
                             party: `Bahan baku -> ${targetLabels.join(', ') || '-'}`,
                             inQty: 0,
@@ -14457,28 +14837,34 @@ END $$;</div>
                 }
             });
 
-            // 7. Koreksi stok manual dari stockLedger (bila admin ubah stok langsung di Master Barang)
+            // 7. Koreksi stok manual dari stockLedger (KR)
             (appState.stockLedger || []).forEach(r => {
                 if (r && r.type === 'KOREKSI STOK') {
                     const entry = ensureEntry(r.code, r.name);
                     if (!entry) return;
                     entry.events.push({
                         date: r.date || '',
+                        ts: parseKartuStokDateMs(r.date),
                         ref: r.ref || 'EDIT-MASTER',
+                        office: normOffice(r.location || r.warehouse),
                         code: entry.code,
                         name: entry.name,
+                        typeCode: 'KR',
                         type: 'KOREKSI STOK',
+                        keterangan: 'Koreksi Stok',
+                        baris: 1,
                         bucket: 'koreksi',
-                        party: 'Penyesuaian di Master Barang',
+                        party: r.note || 'Penyesuaian Master Barang',
                         inQty: Number(r.inQty) || 0,
                         outQty: Number(r.outQty) || 0
                     });
                 }
             });
 
-            // Hitung ringkasan & running saldo untuk tiap barang
+            // Hitung ringkasan & running saldo global untuk tiap barang
             return [...itemMap.values()].map(entry => {
-                entry.events.sort((a, b) => (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0));
+                entry.events.forEach((ev, i) => { ev._seq = i; });
+                entry.events.sort((a, b) => ((a.ts || 0) - (b.ts || 0)) || (a._seq - b._seq));
 
                 let pembelian = 0, penjualan = 0, returJual = 0, returBeli = 0, opnameNet = 0, koreksiNet = 0;
                 entry.events.forEach(ev => {
@@ -14517,279 +14903,438 @@ END $$;</div>
             });
         }
 
-        function getFilteredKartuStokRows() {
-            const catFilter = document.getElementById('kartustok-filter-category')?.value || 'ALL';
-            const itemFilter = document.getElementById('kartustok-filter-item')?.value || 'ALL';
-            const q = (document.getElementById('kartustok-filter-search')?.value || '').trim().toLowerCase();
-
-            return buildKartuStokItemHistories().filter(row => {
-                if (catFilter !== 'ALL' && row.category !== catFilter) return false;
-                if (itemFilter !== 'ALL' && row.code !== itemFilter) return false;
-                if (q) {
-                    const tokens = tokenizeItemQuery(q);
-                    const eventHay = row.timeline.map(ev => `${ev.ref} ${ev.type} ${ev.party}`).join(' ');
-                    const hay = `${row.name} ${row.code} ${row.category} ${eventHay}`.toLowerCase();
-                    if (!tokens.every(t => hay.includes(t))) return false;
-                }
-                return true;
-            });
+        function setKartuStokFooterValues(summary) {
+            const s = summary || { saldoAwal: 0, totalMasuk: 0, totalKeluar: 0, saldoAkhir: 0 };
+            const setVal = (id, v) => {
+                const el = document.getElementById(id);
+                if (el) el.value = formatNum(v || 0);
+            };
+            setVal('kartustok-total-masuk', s.totalMasuk);
+            setVal('kartustok-total-keluar', s.totalKeluar);
+            setVal('kartustok-saldo-awal', s.saldoAwal);
+            setVal('kartustok-saldo-akhir', s.saldoAkhir);
         }
 
-        function toggleAllKartuStokHistory() {
-            const rows = getFilteredKartuStokRows();
-            const withTx = rows.filter(r => r.txCount > 0);
-            const allOpen = withTx.length > 0 && withTx.every(r => expandedKartuStokCodes.has(r.code));
-            if (allOpen) {
-                withTx.forEach(r => expandedKartuStokCodes.delete(r.code));
-            } else {
-                rows.forEach(r => { if (r.txCount > 0 || rows.length === 1) expandedKartuStokCodes.add(r.code); });
-            }
-            renderStockLedgerTable();
+        function updateKartuStokActionButtons() {
+            const btnOpen = document.getElementById('kartustok-btn-open');
+            const btnPrint = document.getElementById('kartustok-btn-print');
+            const row = (kartuStokState.selectedRowIndex >= 0 && kartuStokState.rows[kartuStokState.selectedRowIndex])
+                ? kartuStokState.rows[kartuStokState.selectedRowIndex]
+                : null;
+            const canOpen = Boolean(row && !row.isSaldoAwal && row.typeCode !== 'SA' && row.ref);
+            if (btnOpen) btnOpen.disabled = !canOpen;
+            if (btnPrint) btnPrint.disabled = !(kartuStokState.activeItem && kartuStokState.rows.length);
         }
 
-        function renderStockLedgerTable() {
+        function renderKartuStokGridRows() {
             const tbody = document.getElementById('kartustok-tbody');
             if (!tbody) return;
-            refreshKartuStokItemOptions(false);
-            const itemFilter = document.getElementById('kartustok-filter-item')?.value || 'ALL';
-            const q = (document.getElementById('kartustok-filter-search')?.value || '').trim().toLowerCase();
-            const rows = getFilteredKartuStokRows();
-
-            if (itemFilter !== 'ALL' && rows.length === 1) {
-                expandedKartuStokCodes.add(rows[0].code);
-            }
-
-            const toggleAllBtn = document.getElementById('kartustok-toggle-all-btn');
-            if (toggleAllBtn) {
-                const withTx = rows.filter(r => r.txCount > 0);
-                const allOpen = withTx.length > 0 && withTx.every(r => expandedKartuStokCodes.has(r.code));
-                toggleAllBtn.innerHTML = allOpen
-                    ? '<i class="fas fa-compress-alt mr-1 text-sky-700"></i> Tutup Semua Histori'
-                    : '<i class="fas fa-list-ul mr-1 text-sky-700"></i> Buka Semua Histori';
-            }
-
-            const summaryEl = document.getElementById('kartustok-summary');
-            if (summaryEl) {
-                let sumAwal = 0, sumBeli = 0, sumJual = 0, sumReturNet = 0, sumAkhir = 0, sumTx = 0;
-                rows.forEach(r => {
-                    sumAwal += r.stokAwal;
-                    sumBeli += r.pembelian;
-                    sumJual += r.penjualan;
-                    sumReturNet += r.returNet;
-                    sumAkhir += r.saldoAkhir;
-                    sumTx += r.txCount;
-                });
-                summaryEl.innerHTML = `Menampilkan <b>${formatNum(rows.length)}</b> barang (<b>${formatNum(sumTx)}</b> transaksi) &bull; `
-                    + `Stok Awal: <b>${formatNum(sumAwal)}</b> &bull; `
-                    + `Pembelian: <b class="text-emerald-700">+${formatNum(sumBeli)}</b> &bull; `
-                    + `Penjualan: <b class="text-red-700">-${formatNum(sumJual)}</b> &bull; `
-                    + `Retur Bersih: <b class="${sumReturNet >= 0 ? 'text-emerald-700' : 'text-red-700'}">${sumReturNet > 0 ? '+' : ''}${formatNum(sumReturNet)}</b> &bull; `
-                    + `Saldo Akhir: <b class="text-sky-900">${formatNum(sumAkhir)}</b>`;
-            }
-
-            if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400">Belum ada barang yang cocok dengan filter ini.</td></tr>`;
+            const rows = kartuStokState.rows || [];
+            if (!kartuStokState.activeItem || !rows.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="text-center py-10 text-slate-400">
+                            Pilih <b>Kode Item</b> melalui input atau tombol kaca pembesar (<i class="fas fa-search"></i>), lalu klik <b>&#9654; Proses</b> untuk menampilkan mutasi Kartu Stok.
+                        </td>
+                    </tr>`;
+                setKartuStokFooterValues({ saldoAwal: 0, totalMasuk: 0, totalKeluar: 0, saldoAkhir: 0 });
+                updateKartuStokActionButtons();
                 return;
             }
 
-            const badgeForType = (typeStr) => {
-                if (/RETUR BELI/.test(typeStr)) return 'bg-rose-100 text-rose-800';
-                if (/RETUR JUAL/.test(typeStr)) return 'bg-teal-100 text-teal-800';
-                if (/PEMBELIAN|PERAKITAN/.test(typeStr)) return 'bg-emerald-100 text-emerald-800';
-                if (/PENJUALAN|SERVICE/.test(typeStr)) return 'bg-sky-100 text-sky-800';
-                if (/OPNAME|KOREKSI/.test(typeStr)) return 'bg-amber-100 text-amber-800';
-                return 'bg-slate-100 text-slate-700';
-            };
-
             tbody.innerHTML = rows.map((row, idx) => {
-                const matchByRef = Boolean(q && !(`${row.name} ${row.code} ${row.category}`.toLowerCase().includes(q)) && row.txCount > 0);
-                const isOpen = expandedKartuStokCodes.has(row.code) || matchByRef;
-
-                let returHtml = '<span class="text-slate-400">0</span>';
-                if (row.returJual > 0 && row.returBeli > 0) {
-                    returHtml = `<div class="text-teal-700">+${formatNum(row.returJual)} <span class="text-[10px] font-normal">Jual</span></div><div class="text-rose-700">-${formatNum(row.returBeli)} <span class="text-[10px] font-normal">Beli</span></div>`;
-                } else if (row.returJual > 0) {
-                    returHtml = `<span class="text-teal-700">+${formatNum(row.returJual)}</span><span class="block text-[10px] font-normal text-slate-500">Retur Jual</span>`;
-                } else if (row.returBeli > 0) {
-                    returHtml = `<span class="text-rose-700">-${formatNum(row.returBeli)}</span><span class="block text-[10px] font-normal text-slate-500">Retur Beli</span>`;
-                }
-
-                const extraNotes = [];
-                if (row.opnameNet) extraNotes.push(`Opname: ${row.opnameNet > 0 ? '+' : ''}${formatNum(row.opnameNet)}`);
-                if (row.koreksiNet) extraNotes.push(`Koreksi: ${row.koreksiNet > 0 ? '+' : ''}${formatNum(row.koreksiNet)}`);
-
-                const mainTr = `
-                <tr onclick="toggleKartuStokHistory('${escJs(row.code)}')" class="cursor-pointer hover:bg-sky-50/70 ${isOpen ? '!bg-sky-50 font-semibold' : ''}">
-                    <td class="text-center font-mono text-slate-600">${idx + 1}</td>
-                    <td>
-                        <div class="font-semibold text-slate-800">${esc(row.name)}</div>
-                        <div class="text-[10.5px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
-                            <span class="font-mono font-semibold text-sky-900">${esc(row.code)}</span>
-                            <span>&bull; ${esc(row.category)}</span>
-                            <span>&bull; ${esc(row.unit)}</span>
-                            <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${row.txCount > 0 ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'}">${row.txCount} transaksi</span>
-                            ${extraNotes.length ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800">${esc(extraNotes.join(', '))}</span>` : ''}
-                        </div>
-                    </td>
-                    <td class="text-right font-mono text-slate-700">${formatNum(row.stokAwal)}</td>
-                    <td class="text-right font-mono font-bold ${row.pembelian > 0 ? 'text-emerald-700' : 'text-slate-400'}">${row.pembelian > 0 ? '+' + formatNum(row.pembelian) : '0'}</td>
-                    <td class="text-right font-mono font-bold ${row.penjualan > 0 ? 'text-red-700' : 'text-slate-400'}">${row.penjualan > 0 ? '-' + formatNum(row.penjualan) : '0'}</td>
-                    <td class="text-right font-mono font-bold">${returHtml}</td>
-                    <td class="text-right font-mono font-extrabold text-slate-900">${formatNum(row.saldoAkhir)}</td>
-                    <td class="text-center" onclick="event.stopPropagation()">
-                        <button type="button" onclick="toggleKartuStokHistory('${escJs(row.code)}')" class="${row.txCount > 0 ? 'ipos-btn-primary' : 'ipos-btn'} px-2.5 py-1 rounded text-[11px] font-bold whitespace-nowrap">
-                            <i class="fas ${isOpen ? 'fa-chevron-up' : 'fa-history'} mr-1"></i>${isOpen ? 'Tutup Histori' : (row.txCount > 0 ? `Buka Histori (${row.txCount})` : 'Detail Stok')}
-                        </button>
-                    </td>
-                </tr>`;
-
-                if (!isOpen) return mainTr;
-
-                const ledgerStart = (appState.stockLedger || []).find(l => l && l.code === row.code && l.type === 'STOK AWAL');
-                const awalDateText = ledgerStart ? new Date(ledgerStart.date).toLocaleString('id-ID') : '-';
-                const awalRow = `
-                <tr class="bg-slate-50/90 text-[11px]">
-                    <td class="text-center font-mono text-slate-400">-</td>
-                    <td class="font-mono text-slate-500">${esc(awalDateText)}</td>
-                    <td class="font-mono font-semibold text-slate-600">SALDO-AWAL</td>
-                    <td><span class="px-1.5 py-0.2 rounded font-bold text-[10px] bg-slate-200 text-slate-700">STOK AWAL</span> <span class="text-slate-500 ml-1">Saldo awal periode</span></td>
-                    <td class="text-right font-mono font-semibold">${formatNum(row.stokAwal)}</td>
-                    <td class="text-right font-mono text-slate-400">0</td>
-                    <td class="text-right font-mono text-slate-400">0</td>
-                    <td class="text-right font-mono text-slate-400">0</td>
-                    <td class="text-right font-mono font-bold text-slate-800">${formatNum(row.stokAwal)}</td>
-                    <td class="text-center"><span class="text-[10.5px] text-slate-400">-</span></td>
-                </tr>`;
-
-                const timelineRows = row.timeline.map((ev, eIdx) => {
-                    const beliCell = ev.bucket === 'pembelian' ? `<span class="text-emerald-700 font-bold">+${formatNum(ev.inQty)}</span>` : '<span class="text-slate-400">0</span>';
-                    const jualCell = ev.bucket === 'penjualan' ? `<span class="text-red-700 font-bold">-${formatNum(ev.outQty)}</span>` : '<span class="text-slate-400">0</span>';
-                    let retCell = '<span class="text-slate-400">0</span>';
-                    if (ev.bucket === 'returJual') retCell = `<span class="text-teal-700 font-bold">+${formatNum(ev.inQty)}</span>`;
-                    else if (ev.bucket === 'returBeli') retCell = `<span class="text-rose-700 font-bold">-${formatNum(ev.outQty)}</span>`;
-                    else if (ev.bucket === 'opname' || ev.bucket === 'koreksi') {
-                        const d = ev.inQty - ev.outQty;
-                        retCell = `<span class="text-amber-700 font-bold">${d > 0 ? '+' : ''}${formatNum(d)}</span>`;
-                    }
-                    const dateTxt = ev.date ? new Date(ev.date).toLocaleString('id-ID') : '-';
-                    return `
-                    <tr class="hover:bg-sky-50/60 text-[11px]">
-                        <td class="text-center font-mono text-slate-500">${eIdx + 1}</td>
-                        <td class="font-mono text-slate-600 whitespace-nowrap">${esc(dateTxt)}</td>
-                        <td class="font-mono font-bold text-sky-900 whitespace-nowrap">${esc(ev.ref)}</td>
-                        <td>
-                            <span class="px-1.5 py-0.2 rounded font-bold text-[10px] ${badgeForType(ev.type)}">${esc(ev.type)}</span>
-                            <span class="text-slate-600 ml-1">${esc(ev.party || '')}</span>
-                        </td>
-                        <td class="text-right font-mono text-slate-700">${formatNum(ev.stokAwal)}</td>
-                        <td class="text-right font-mono">${beliCell}</td>
-                        <td class="text-right font-mono">${jualCell}</td>
-                        <td class="text-right font-mono">${retCell}</td>
-                        <td class="text-right font-mono font-extrabold text-slate-900">${formatNum(ev.stokAkhir)}</td>
-                        <td class="text-center">
-                            <button type="button" onclick="openLedgerTransaction('${escJs(ev.ref)}', '${escJs(ev.type)}', '${escJs(ev.code)}')" class="ipos-btn px-2 py-0.5 rounded text-[10.5px] font-bold text-sky-800 whitespace-nowrap">
-                                <i class="fas fa-external-link-alt mr-1"></i>Lihat Transaksi
-                            </button>
-                        </td>
-                    </tr>`;
-                }).join('');
-
-                const detailTr = `
-                <tr class="bg-slate-100/80">
-                    <td colspan="8" class="p-2.5">
-                        <div class="border border-sky-300 rounded bg-white overflow-x-auto shadow-inner">
-                            <div class="bg-[#e8f2fc] px-3 py-1.5 text-[11px] font-bold text-[#0f3d7a] flex flex-wrap items-center justify-between gap-2 border-b border-sky-200">
-                                <span><i class="fas fa-history mr-1"></i> Histori Transaksi: ${esc(row.code)} &ndash; ${esc(row.name)}</span>
-                                <span class="font-mono">Stok Awal: ${formatNum(row.stokAwal)} | Saldo Akhir: ${formatNum(row.saldoAkhir)} ${esc(row.unit)}</span>
-                            </div>
-                            <table class="w-full table-grid border-collapse">
-                                <thead>
-                                    <tr>
-                                        <th class="w-10 text-center">No</th>
-                                        <th class="w-36 text-left">Tanggal / Jam</th>
-                                        <th class="w-36 text-left">No. Transaksi</th>
-                                        <th class="text-left">Keterangan</th>
-                                        <th class="w-20 text-right">Stok Awal</th>
-                                        <th class="w-20 text-right">Pembelian</th>
-                                        <th class="w-20 text-right">Penjualan</th>
-                                        <th class="w-20 text-right">Retur / Adj</th>
-                                        <th class="w-24 text-right">Saldo Akhir</th>
-                                        <th class="w-32 text-center">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${awalRow}
-                                    ${timelineRows || '<tr><td colspan="10" class="text-center py-3 text-slate-400">Belum ada transaksi pembelian, penjualan, atau retur untuk barang ini.</td></tr>'}
-                                </tbody>
-                            </table>
-                        </div>
-                    </td>
-                </tr>`;
-
-                return mainTr + detailTr;
+                const isSel = idx === kartuStokState.selectedRowIndex;
+                const isSA = Boolean(row.isSaldoAwal || row.typeCode === 'SA');
+                const rowCls = isSel
+                    ? '!bg-[#cbe2ff] font-semibold text-slate-950'
+                    : (isSA ? 'bg-[#d8dee9] font-semibold text-slate-900' : 'hover:bg-sky-50/80 text-slate-800');
+                const indicator = isSel ? '<span class="text-sky-800 font-bold text-[11px]">&#9654;</span>' : '';
+                const dblAttr = isSA ? '' : `ondblclick="selectKartuStokRow(${idx});openSelectedKartuStokTransaction();"`;
+                const masukDisplay = row.inQty ? formatNum(row.inQty) : (isSA ? '0' : '0');
+                const keluarDisplay = row.outQty ? formatNum(row.outQty) : (isSA ? '0' : '0');
+                return `
+                    <tr data-ks-row="${idx}" onclick="selectKartuStokRow(${idx})" ${dblAttr} class="cursor-pointer ${rowCls}">
+                        <td class="text-center px-1">${indicator}</td>
+                        <td class="font-mono whitespace-nowrap ${isSA ? '' : 'font-semibold text-sky-950'}">${esc(row.ref || '')}</td>
+                        <td class="text-center font-mono whitespace-nowrap">${esc(row.office || '')}</td>
+                        <td class="font-mono whitespace-nowrap">${esc(row.dateText || '')}</td>
+                        <td class="text-center font-mono font-bold whitespace-nowrap">${esc(row.typeCode || '')}</td>
+                        <td class="text-center font-mono whitespace-nowrap">${row.baris ? esc(String(row.baris)) : ''}</td>
+                        <td class="whitespace-nowrap">${esc(row.keterangan || '')}</td>
+                        <td class="text-right font-mono tabular-nums ${row.inQty > 0 ? 'font-bold text-emerald-800' : 'text-slate-500'}">${masukDisplay}</td>
+                        <td class="text-right font-mono tabular-nums ${row.outQty > 0 ? 'font-bold text-rose-800' : 'text-slate-500'}">${keluarDisplay}</td>
+                        <td class="text-right font-mono tabular-nums font-bold text-slate-950">${formatNum(row.saldo)}</td>
+                        <td class="truncate max-w-[240px]" title="${esc(row.party || '')}">${esc(row.party || '')}</td>
+                    </tr>
+                `;
             }).join('');
+
+            setKartuStokFooterValues(kartuStokState.summary);
+            updateKartuStokActionButtons();
         }
 
-        function openLedgerTransaction(ref, type, code) {
-            const refId = String(ref || '').trim();
-            const mutType = String(type || '').toUpperCase();
+        function selectKartuStokRow(idx) {
+            const rows = kartuStokState.rows || [];
+            if (!rows.length) {
+                kartuStokState.selectedRowIndex = -1;
+                updateKartuStokActionButtons();
+                return;
+            }
+            const nextIdx = Math.max(0, Math.min(idx, rows.length - 1));
+            kartuStokState.selectedRowIndex = nextIdx;
+            renderKartuStokGridRows();
+            const tr = document.querySelector(`#kartustok-tbody tr[data-ks-row="${nextIdx}"]`);
+            if (tr) {
+                try { tr.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+            }
+        }
 
-            if (mutType === 'PERAKITAN VOUCHER' || refId.startsWith('RKT-') || refId === 'PERAKITAN-VCR') {
+        function handleKartuStokGridKeydown(e) {
+            if (!e) return;
+            const rows = kartuStokState.rows || [];
+            if (!rows.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                const next = kartuStokState.selectedRowIndex < 0 ? 0 : Math.min(rows.length - 1, kartuStokState.selectedRowIndex + 1);
+                selectKartuStokRow(next);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                const prev = kartuStokState.selectedRowIndex <= 0 ? 0 : kartuStokState.selectedRowIndex - 1;
+                selectKartuStokRow(prev);
+            } else if (e.key === 'Enter') {
+                const row = rows[kartuStokState.selectedRowIndex];
+                if (row && !row.isSaldoAwal && row.typeCode !== 'SA' && row.ref) {
+                    e.preventDefault();
+                    openSelectedKartuStokTransaction();
+                }
+            }
+        }
+
+        function processKartuStokLedger(notifyMissing = true) {
+            initKartuStokFilters(false);
+            const codeEl = document.getElementById('kartustok-code-input');
+            const nameEl = document.getElementById('kartustok-name-input');
+            const monthEl = document.getElementById('kartustok-month');
+            const yearEl = document.getElementById('kartustok-year');
+            const whEl = document.getElementById('kartustok-warehouse');
+            const metaEl = document.getElementById('kartustok-item-meta');
+
+            const rawCode = String(codeEl?.value || kartuStokState.code || '').trim();
+            const month = Math.min(12, Math.max(1, parseInt(monthEl?.value, 10) || (new Date().getMonth() + 1)));
+            const year = Math.min(2099, Math.max(2000, parseInt(yearEl?.value, 10) || new Date().getFullYear()));
+            const warehouse = String(whEl?.value || 'UTM').trim().toUpperCase() || 'UTM';
+            kartuStokState.month = month;
+            kartuStokState.year = year;
+            kartuStokState.warehouse = warehouse;
+
+            if (!rawCode) {
+                kartuStokState.code = '';
+                kartuStokState.activeItem = null;
+                kartuStokState.rows = [];
+                kartuStokState.selectedRowIndex = -1;
+                kartuStokState.summary = { saldoAwal: 0, totalMasuk: 0, totalKeluar: 0, saldoAkhir: 0 };
+                if (nameEl) nameEl.value = '';
+                if (metaEl) metaEl.textContent = '';
+                renderKartuStokGridRows();
+                if (notifyMissing) showToast('Masukkan Kode Item atau pilih barang dari ikon kaca pembesar terlebih dahulu.', 'info');
+                return;
+            }
+
+            const histories = buildKartuStokItemHistories();
+            const upperCode = rawCode.toUpperCase();
+            const entry = histories.find(h => String(h.code || '').trim().toUpperCase() === upperCode) || null;
+            if (!entry) {
+                kartuStokState.activeItem = null;
+                kartuStokState.rows = [];
+                kartuStokState.selectedRowIndex = -1;
+                kartuStokState.summary = { saldoAwal: 0, totalMasuk: 0, totalKeluar: 0, saldoAkhir: 0 };
+                if (nameEl) nameEl.value = '';
+                if (metaEl) metaEl.textContent = '';
+                renderKartuStokGridRows();
+                if (notifyMissing) showToast(`Kode Item "${rawCode}" tidak ditemukan di Master Barang.`, 'error');
+                return;
+            }
+
+            kartuStokState.code = entry.code;
+            kartuStokState.activeItem = entry;
+            if (codeEl) codeEl.value = entry.code;
+            if (nameEl) nameEl.value = entry.name || '';
+            if (metaEl) metaEl.textContent = `Satuan: ${entry.unit || 'PCS'} • Kategori: ${entry.category || '-'}`;
+
+            // Filter mutasi berdasarkan Gudang/Kantor terpilih
+            const defaultLoc = (typeof getActiveLocationCode === 'function' ? getActiveLocationCode() : 'UTM') || 'UTM';
+            const whEvents = (entry.timeline || []).filter(ev => {
+                const evOffice = String(ev.office || defaultLoc || 'UTM').trim().toUpperCase() || 'UTM';
+                return evOffice === warehouse;
+            });
+
+            // Hitung Saldo Awal dasar untuk gudang terpilih
+            let baseStokAwal = 0;
+            if (warehouse === 'UTM' || warehouse === defaultLoc) {
+                baseStokAwal = Number(entry.stokAwal) || 0;
+            } else {
+                const saiMatch = (appState.saldoAwalItems || []).find(r =>
+                    String(r?.code || '').trim().toUpperCase() === entry.code.toUpperCase()
+                    && String(r?.warehouse || 'UTM').trim().toUpperCase() === warehouse
+                );
+                baseStokAwal = saiMatch ? (Number(saiMatch.qty) || 0) : 0;
+            }
+
+            const periodStartMs = new Date(year, month - 1, 1, 0, 0, 0, 0).getTime();
+            const periodEndMs = new Date(year, month, 0, 23, 59, 59, 999).getTime();
+
+            let preNet = 0;
+            const periodEvents = [];
+            whEvents.forEach(ev => {
+                const ts = Number(ev.ts) || parseKartuStokDateMs(ev.date);
+                if (ts && ts < periodStartMs) {
+                    preNet += (Number(ev.inQty) || 0) - (Number(ev.outQty) || 0);
+                } else if (!ts || (ts >= periodStartMs && ts <= periodEndMs)) {
+                    periodEvents.push(ev);
+                }
+            });
+
+            const saldoAwalPeriode = baseStokAwal + preNet;
+            let running = saldoAwalPeriode;
+            let totalMasuk = 0;
+            let totalKeluar = 0;
+
+            const saDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
+            const ledgerRows = [{
+                isSaldoAwal: true,
+                ref: '',
+                office: warehouse,
+                dateText: formatKartuStokDateTime(saDate),
+                typeCode: 'SA',
+                type: 'SA',
+                code: entry.code,
+                baris: '',
+                keterangan: 'Saldo Awal',
+                inQty: 0,
+                outQty: 0,
+                saldo: saldoAwalPeriode,
+                party: ''
+            }];
+
+            periodEvents.forEach(ev => {
+                const inQ = Number(ev.inQty) || 0;
+                const outQ = Number(ev.outQty) || 0;
+                running += inQ - outQ;
+                totalMasuk += inQ;
+                totalKeluar += outQ;
+                ledgerRows.push({
+                    isSaldoAwal: false,
+                    ref: ev.ref || '',
+                    office: ev.office || warehouse,
+                    dateText: formatKartuStokDateTime(ev.date),
+                    typeCode: ev.typeCode || 'TR',
+                    type: ev.type || '',
+                    code: entry.code,
+                    baris: ev.baris || 1,
+                    keterangan: ev.keterangan || ev.type || '',
+                    inQty: inQ,
+                    outQty: outQ,
+                    saldo: running,
+                    party: ev.party || '-'
+                });
+            });
+
+            kartuStokState.rows = ledgerRows;
+            kartuStokState.summary = {
+                saldoAwal: saldoAwalPeriode,
+                totalMasuk,
+                totalKeluar,
+                saldoAkhir: running
+            };
+            kartuStokState.selectedRowIndex = ledgerRows.length > 0 ? 0 : -1;
+            renderKartuStokGridRows();
+        }
+
+        function renderStockLedgerTable() {
+            initKartuStokFilters(false);
+            if (kartuStokState.code || String(document.getElementById('kartustok-code-input')?.value || '').trim()) {
+                processKartuStokLedger(false);
+            } else {
+                renderKartuStokGridRows();
+            }
+        }
+
+        function openSelectedKartuStokTransaction() {
+            const row = (kartuStokState.selectedRowIndex >= 0 && kartuStokState.rows[kartuStokState.selectedRowIndex])
+                ? kartuStokState.rows[kartuStokState.selectedRowIndex]
+                : null;
+            if (!row || row.isSaldoAwal || row.typeCode === 'SA' || !row.ref) return;
+            openLedgerTransaction(row.ref, row.typeCode || row.type, row.code, row.baris);
+        }
+
+        function printKartuStokLedger() {
+            if (!kartuStokState.activeItem || !kartuStokState.rows.length) {
+                showToast('Pilih barang dan klik Proses terlebih dahulu sebelum mencetak Kartu Stok.', 'info');
+                return;
+            }
+            const item = kartuStokState.activeItem;
+            const monthName = KARTU_STOK_MONTH_NAMES[(kartuStokState.month || 1) - 1] || '';
+            const s = kartuStokState.summary;
+            const reportData = {
+                title: 'KARTU STOK',
+                periodText: `${item.code} - ${item.name} | Periode: ${monthName} ${kartuStokState.year} | Gudang: ${kartuStokState.warehouse}`,
+                sections: [{
+                    title: `${item.code} - ${item.name} (${item.unit || 'PCS'}) | Gudang ${kartuStokState.warehouse}`,
+                    cols: [
+                        { h: 'No Transaksi', a: 'left' },
+                        { h: 'Kantor', a: 'center' },
+                        { h: 'Tanggal', a: 'left' },
+                        { h: 'Tipe', a: 'center' },
+                        { h: 'Baris', a: 'center' },
+                        { h: 'Keterangan', a: 'left' },
+                        { h: 'Masuk', a: 'right' },
+                        { h: 'Keluar', a: 'right' },
+                        { h: 'Saldo', a: 'right' },
+                        { h: 'Supplier/Pelanggan', a: 'left' }
+                    ],
+                    rows: kartuStokState.rows.map(r => [
+                        r.ref || '-',
+                        r.office || '',
+                        r.dateText || '',
+                        r.typeCode || '',
+                        r.baris ? String(r.baris) : '-',
+                        r.keterangan || '',
+                        formatNum(r.inQty || 0),
+                        formatNum(r.outQty || 0),
+                        formatNum(r.saldo || 0),
+                        r.party || '-'
+                    ]),
+                    foot: [
+                        'TOTAL / SALDO AKHIR',
+                        '',
+                        `Saldo Awal: ${formatNum(s.saldoAwal)}`,
+                        '',
+                        '',
+                        '',
+                        formatNum(s.totalMasuk),
+                        formatNum(s.totalKeluar),
+                        formatNum(s.saldoAkhir),
+                        ''
+                    ]
+                }]
+            };
+            if (typeof lastDocPreview !== 'undefined') {
+                lastDocPreview = {
+                    kind: 'report',
+                    docType: `Kartu Stok - ${item.code}`,
+                    data: reportData
+                };
+            }
+            const titleEl = document.getElementById('doc-preview-title');
+            if (titleEl) titleEl.innerHTML = `<i class="fas fa-clipboard-list text-blue-700 mr-1.5"></i> Cetak Kartu Stok: ${esc(item.code)} - ${esc(item.name)}`;
+            const sheet = document.getElementById('doc-print-sheet');
+            if (sheet && typeof buildCompactReportPrintHtml === 'function') {
+                sheet.innerHTML = buildCompactReportPrintHtml(reportData);
+            }
+            document.getElementById('doc-preview-modal')?.classList.remove('hidden');
+        }
+
+        function closeKartuStokTab() {
+            if (typeof closeGlobalTab === 'function' && Array.isArray(globalTabs) && globalTabs.some(t => t.id === 'kartu-stok')) {
+                closeGlobalTab('kartu-stok');
+                return;
+            }
+            switchMasterSubTab('items');
+        }
+
+        function openLedgerTransaction(ref, type, code, baris = 1) {
+            const refId = String(ref || '').trim();
+            const mutType = String(type || '').trim().toUpperCase();
+            const lineNo = Math.max(1, parseInt(baris, 10) || 1);
+
+            if (mutType === 'SA' || mutType === 'STOK AWAL' || !refId || refId === 'SALDO-AWAL') {
+                return;
+            }
+
+            if (mutType === 'RK' || mutType === 'PERAKITAN VOUCHER' || refId.startsWith('RKT-') || refId === 'PERAKITAN-VCR') {
                 switchTab('cetakvoucher');
                 return;
             }
 
-            if (!refId || refId === 'SALDO-AWAL' || refId === 'EDIT-MASTER' || mutType === 'STOK AWAL' || mutType === 'KOREKSI STOK') {
+            if (refId === 'EDIT-MASTER' || mutType === 'KR' || mutType === 'KOREKSI STOK') {
                 switchTab('masterdata');
                 switchMasterSubTab('items');
                 const searchEl = document.getElementById('master-search-input');
                 if (searchEl) searchEl.value = code || '';
                 renderMasterItemsTable();
-                if (mutType === 'KOREKSI STOK') {
-                    const mIdx = (appState.items || []).findIndex(i => i.code === code);
-                    if (mIdx >= 0) openItemModal(mIdx);
-                } else {
-                    showToast('Catatan STOK AWAL berasal dari saldo awal / tutup buku pada Daftar Barang.', 'info');
-                }
+                const mIdx = (appState.items || []).findIndex(i => i.code === code);
+                if (mIdx >= 0) openItemModal(mIdx);
                 return;
             }
 
-            // 1. Pembelian (BLI)
+            // 1. Pembelian (BL / PEMBELIAN)
+            if (mutType === 'BL' || mutType === 'PEMBELIAN' || !mutType) {
+                const buyIdx = (appState.purchaseRecords || []).findIndex(p => p.id === refId);
+                if (buyIdx >= 0) {
+                    switchTab('pembelian', 'pembelian');
+                    const inp = document.getElementById('beli-search-input');
+                    if (inp) inp.value = refId;
+                    selectPurchaseRow(buyIdx);
+                    openPurchaseFormModal(buyIdx);
+                    if (typeof focusTxGridRowByLine === 'function') focusTxGridRowByLine('buy', lineNo, code);
+                    return;
+                }
+            }
+
+            // 2. Penjualan POS (JL / PENJUALAN)
+            if (mutType === 'JL' || mutType === 'PENJUALAN' || !mutType) {
+                const trxIdx = (appState.transactions || []).findIndex(t => t.id === refId && t.module === 'POS');
+                if (trxIdx >= 0) {
+                    switchTab('kasir', 'jual');
+                    const inp = document.getElementById('jual-search-input');
+                    if (inp) inp.value = refId;
+                    selectSaleRow(trxIdx);
+                    openSaleFormModal(trxIdx);
+                    if (typeof focusTxGridRowByLine === 'function') focusTxGridRowByLine('sale', lineNo, code);
+                    return;
+                }
+            }
+
+            // 3. Retur Pembelian (RB / RETUR BELI)
+            if (mutType === 'RB' || mutType === 'RETUR BELI' || !mutType) {
+                const retBuyIdx = (appState.purchaseReturns || []).findIndex(r => r.id === refId);
+                if (retBuyIdx >= 0) {
+                    switchTab('pembelian', 'retur');
+                    const inp = document.getElementById('retur-search-input');
+                    if (inp) inp.value = refId;
+                    selectReturnRow(retBuyIdx);
+                    openReturnFormModal(retBuyIdx);
+                    if (typeof focusTxGridRowByLine === 'function') focusTxGridRowByLine('ret', lineNo, code);
+                    return;
+                }
+            }
+
+            // 4. Retur Penjualan (RJ / RETUR JUAL)
+            if (mutType === 'RJ' || mutType === 'RETUR JUAL' || !mutType) {
+                const retSaleIdx = (appState.salesReturns || []).findIndex(r => r.id === refId);
+                if (retSaleIdx >= 0) {
+                    switchTab('kasir', 'retur');
+                    const inp = document.getElementById('sret-search-input');
+                    if (inp) inp.value = refId;
+                    selectSretRow(retSaleIdx);
+                    openSretFormModal(retSaleIdx);
+                    if (typeof focusTxGridRowByLine === 'function') focusTxGridRowByLine('sret', lineNo, code);
+                    return;
+                }
+            }
+
+            // Fallback generic lookup bila tipe kosong atau berasal dari Service / Opname
             const buyIdx = (appState.purchaseRecords || []).findIndex(p => p.id === refId);
             if (buyIdx >= 0) {
-                switchTab('pembelian');
-                switchPurchaseSubTab('pembelian');
+                switchTab('pembelian', 'pembelian');
                 const inp = document.getElementById('beli-search-input');
                 if (inp) inp.value = refId;
                 selectPurchaseRow(buyIdx);
                 openPurchaseFormModal(buyIdx);
+                if (typeof focusTxGridRowByLine === 'function') focusTxGridRowByLine('buy', lineNo, code);
                 return;
             }
 
-            // 2. Retur Pembelian (RBL)
-            const retBuyIdx = (appState.purchaseReturns || []).findIndex(r => r.id === refId);
-            if (retBuyIdx >= 0) {
-                switchTab('pembelian');
-                switchPurchaseSubTab('retur');
-                const inp = document.getElementById('retur-search-input');
-                if (inp) inp.value = refId;
-                selectReturnRow(retBuyIdx);
-                openReturnFormModal(retBuyIdx);
-                return;
-            }
-
-            // 3. Retur Penjualan (RJL)
-            const retSaleIdx = (appState.salesReturns || []).findIndex(r => r.id === refId);
-            if (retSaleIdx >= 0) {
-                switchTab('kasir', 'retur');
-                const inp = document.getElementById('sret-search-input');
-                if (inp) inp.value = refId;
-                selectSretRow(retSaleIdx);
-                openSretFormModal(retSaleIdx);
-                return;
-            }
-
-            // 4. Penjualan POS / PPOB / BRILink / Service HP selesai di transactions
             const trxIdx = (appState.transactions || []).findIndex(t => t.id === refId);
             if (trxIdx >= 0) {
                 const trx = appState.transactions[trxIdx];
@@ -14799,6 +15344,7 @@ END $$;</div>
                     if (inp) inp.value = refId;
                     selectSaleRow(trxIdx);
                     openSaleFormModal(trxIdx);
+                    if (typeof focusTxGridRowByLine === 'function') focusTxGridRowByLine('sale', lineNo, code);
                     return;
                 }
                 if (trx.module === 'SERVICE') {
@@ -14816,7 +15362,6 @@ END $$;</div>
                 return;
             }
 
-            // 5. Service HP tiket (bila transaksi terpisah atau status proses/batal)
             const srvTicket = (appState.serviceTickets || []).find(t => t.id === refId);
             if (srvTicket) {
                 switchTab('servicehp');
@@ -14829,11 +15374,9 @@ END $$;</div>
                 return;
             }
 
-            // 6. Stok Opname (OPN)
             const opn = (appState.stockOpnames || []).find(o => o.id === refId);
             if (opn) {
-                switchTab('masterdata');
-                switchMasterSubTab('opname');
+                switchTab('masterdata', 'opname');
                 const det = document.querySelector(`#opname-history details[data-opn-id="${CSS.escape(refId)}"]`);
                 if (det) {
                     det.open = true;
@@ -15126,6 +15669,37 @@ END $$;</div>
             el.focus();
             setTimeout(() => { try { el.select(); } catch (_) {} }, 0);
             return true;
+        }
+
+        function focusTxGridRowByLine(kind, baris = 1, code = '') {
+            const cfg = TX_GRID_CFG[kind];
+            if (!cfg) return;
+            const list = cfg.getList() || [];
+            if (!list.length) return;
+            let targetIdx = Math.max(0, (parseInt(baris, 10) || 1) - 1);
+            const codeUpper = String(code || '').trim().toUpperCase();
+            if (codeUpper) {
+                const atLine = list[targetIdx];
+                if (!atLine || String(atLine.code || '').trim().toUpperCase() !== codeUpper) {
+                    const matchIdx = list.findIndex(it => String(it?.code || '').trim().toUpperCase() === codeUpper);
+                    if (matchIdx >= 0) targetIdx = matchIdx;
+                }
+            }
+            targetIdx = Math.max(0, Math.min(targetIdx, list.length - 1));
+            const applyFocus = () => {
+                refreshTxGridRefs(kind);
+                const tbody = document.getElementById(cfg.tbodyId);
+                const tr = tbody?.querySelector(`tr[data-grid-row="${targetIdx}"]`);
+                if (tr) {
+                    selectTxRow(kind, targetIdx, tr);
+                    try { tr.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+                }
+                if (!txFocusGridCell(kind, targetIdx, 'qty')) {
+                    txFocusGridCell(kind, targetIdx, 'kode');
+                }
+            };
+            applyFocus();
+            setTimeout(applyFocus, 50);
         }
 
         function recalcTxFooterChange(kind) {
@@ -30021,6 +30595,23 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #000
                     getPrice: (it) => Number(it?.price) || 0,
                     onExactEnter: applyReportItem,
                     onSelect: applyReportItem
+                });
+            }
+
+            const ksCodeInput = document.getElementById('kartustok-code-input');
+            if (ksCodeInput) {
+                const applyKsItem = (item) => {
+                    if (item && typeof selectKartuStokItem === 'function') selectKartuStokItem(item.code);
+                };
+                attachItemCodeLiveSearch(ksCodeInput, {
+                    priceLabel: 'Stok',
+                    getPrice: (it) => Number(it?.stock) || 0,
+                    onExactEnter: applyKsItem,
+                    onSelect: applyKsItem,
+                    onNotFound: () => {
+                        const typed = String(ksCodeInput.value || '').trim();
+                        if (typed && typeof openKartuStokItemPicker === 'function') openKartuStokItemPicker(typed);
+                    }
                 });
             }
 
